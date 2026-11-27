@@ -8,17 +8,17 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import com.recruitment.entity.AdminRole;
 
-@Repository
 public interface AdminRoleRepository extends JpaRepository<AdminRole, Long>, JpaSpecificationExecutor<AdminRole> {
 
 	Optional<AdminRole> findByName(String name);
 
 	@Query("SELECT r FROM AdminRole r LEFT JOIN FETCH r.permissions WHERE r.id = :id")
-	Optional<AdminRole> findByIdWithPermissions(@Param("id") Long id);
+	Optional<AdminRole> findByIdWithPermissions(
+			@Param("id")
+			Long id);
 
 	boolean existsByName(String name);
 
@@ -28,21 +28,30 @@ public interface AdminRoleRepository extends JpaRepository<AdminRole, Long>, Jpa
 	List<AdminRole> findAllWithPermissions();
 
 	@Query(value = "SELECT * FROM admin_roles WHERE id = :id AND deleted_at = 1", nativeQuery = true)
-	Optional<AdminRole> findSoftDeletedById(@Param("id") Long id);
+	Optional<AdminRole> findSoftDeletedById(
+			@Param("id")
+			Long id);
 
 	@Modifying
-	@Query(value = "UPDATE admin_roles SET deleted_at = 0, deleted_by = NULL WHERE id = :id AND deleted_at = 1",
-			nativeQuery = true)
-	int restoreById(@Param("id") Long id);
+	@Query(value = "UPDATE admin_roles SET deleted_at = 0, deleted_by = NULL WHERE id = :id AND deleted_at = 1", nativeQuery = true)
+	int restoreById(
+			@Param("id")
+			Long id);
 
 	@Modifying
 	@Query(value = "DELETE FROM admin_role_permission WHERE role_id = :roleId", nativeQuery = true)
-	void deletePermissionLinksByRoleId(@Param("roleId") Long roleId);
+	void deletePermissionLinksByRoleId(
+			@Param("roleId")
+			Long roleId);
 
 	@Modifying
 	@Query(value = "DELETE FROM admin_roles WHERE id = :id", nativeQuery = true)
-	void hardDeleteById(@Param("id") Long id);
+	void hardDeleteById(
+			@Param("id")
+			Long id);
 
 	@Query(value = "SELECT COUNT(*) FROM admin_users WHERE role_id = :roleId", nativeQuery = true)
-	long countUsersByRoleId(@Param("roleId") Long roleId);
+	long countUsersByRoleId(
+			@Param("roleId")
+			Long roleId);
 }

@@ -13,11 +13,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import com.recruitment.entity.JobApplication;
 
-@Repository
 public interface JobApplicationRepository
 		extends JpaRepository<JobApplication, Long>, JpaSpecificationExecutor<JobApplication> {
 
@@ -27,7 +25,9 @@ public interface JobApplicationRepository
 			SELECT COUNT(application.id) FROM JobApplication application
 			WHERE application.job.company.id IN :companyIds
 			""")
-	long countByCompanyIds(@Param("companyIds") Collection<Long> companyIds);
+	long countByCompanyIds(
+			@Param("companyIds")
+			Collection<Long> companyIds);
 
 	@Query("""
 			SELECT COUNT(application.id) FROM JobApplication application
@@ -35,8 +35,10 @@ public interface JobApplicationRepository
 			  AND application.createdAt >= :start
 			""")
 	long countByCompanyIdsSince(
-			@Param("companyIds") Collection<Long> companyIds,
-			@Param("start") Instant start);
+			@Param("companyIds")
+			Collection<Long> companyIds,
+			@Param("start")
+			Instant start);
 
 	@Query("""
 			SELECT COUNT(application.id) FROM JobApplication application
@@ -44,8 +46,10 @@ public interface JobApplicationRepository
 			  AND application.status = :status
 			""")
 	long countByCompanyIdsAndStatus(
-			@Param("companyIds") Collection<Long> companyIds,
-			@Param("status") String status);
+			@Param("companyIds")
+			Collection<Long> companyIds,
+			@Param("status")
+			String status);
 
 	@Query("""
 			SELECT job.id, job.title, COUNT(application.id)
@@ -55,7 +59,9 @@ public interface JobApplicationRepository
 			GROUP BY job.id, job.title
 			ORDER BY COUNT(application.id) DESC
 			""")
-	List<Object[]> countGroupedByCompanyIds(@Param("companyIds") Collection<Long> companyIds);
+	List<Object[]> countGroupedByCompanyIds(
+			@Param("companyIds")
+			Collection<Long> companyIds);
 
 	@Query("""
 			SELECT application.createdAt FROM JobApplication application
@@ -63,8 +69,10 @@ public interface JobApplicationRepository
 			  AND application.createdAt >= :start
 			""")
 	List<Instant> findCreatedAtByCompanyIdsSince(
-			@Param("companyIds") Collection<Long> companyIds,
-			@Param("start") Instant start);
+			@Param("companyIds")
+			Collection<Long> companyIds,
+			@Param("start")
+			Instant start);
 
 	List<JobApplication> findTop8ByJob_Company_IdInOrderByCreatedAtDesc(Collection<Long> companyIds);
 
@@ -74,7 +82,9 @@ public interface JobApplicationRepository
 			WHERE ja.job.id IN :jobIds
 			GROUP BY ja.job.id
 			""")
-	List<Object[]> countGroupedByJobIds(@Param("jobIds") Collection<Long> jobIds);
+	List<Object[]> countGroupedByJobIds(
+			@Param("jobIds")
+			Collection<Long> jobIds);
 
 	default Map<Long, Long> countMapByJobIds(Collection<Long> jobIds) {
 		if (jobIds == null || jobIds.isEmpty()) {
@@ -92,28 +102,37 @@ public interface JobApplicationRepository
 			WHERE job_id = :jobId AND user_id = :userId
 			""", nativeQuery = true)
 	long countByJobIdAndUserIdIncludingDeleted(
-			@Param("jobId") Long jobId,
-			@Param("userId") Long userId);
+			@Param("jobId")
+			Long jobId,
+			@Param("userId")
+			Long userId);
 
 	@Query(value = """
 			SELECT DISTINCT job_id FROM job_applications
 			WHERE user_id = :userId AND job_id IN (:jobIds)
 			""", nativeQuery = true)
 	List<Long> findAppliedJobIdsIncludingDeleted(
-			@Param("userId") Long userId,
-			@Param("jobIds") Collection<Long> jobIds);
+			@Param("userId")
+			Long userId,
+			@Param("jobIds")
+			Collection<Long> jobIds);
 
 	Optional<JobApplication> findByIdAndJobCompanyId(Long id, Long companyId);
 
 	@Query(value = "SELECT * FROM job_applications WHERE id = :id AND deleted_at = 1", nativeQuery = true)
-	Optional<JobApplication> findSoftDeletedById(@Param("id") Long id);
+	Optional<JobApplication> findSoftDeletedById(
+			@Param("id")
+			Long id);
 
 	@Modifying
-	@Query(value = "UPDATE job_applications SET deleted_at = 0, deleted_by = NULL WHERE id = :id AND deleted_at = 1",
-			nativeQuery = true)
-	int restoreById(@Param("id") Long id);
+	@Query(value = "UPDATE job_applications SET deleted_at = 0, deleted_by = NULL WHERE id = :id AND deleted_at = 1", nativeQuery = true)
+	int restoreById(
+			@Param("id")
+			Long id);
 
 	@Modifying
 	@Query(value = "DELETE FROM job_applications WHERE id = :id", nativeQuery = true)
-	void hardDeleteById(@Param("id") Long id);
+	void hardDeleteById(
+			@Param("id")
+			Long id);
 }
